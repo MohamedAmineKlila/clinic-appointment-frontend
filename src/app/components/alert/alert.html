@@ -1,0 +1,4 @@
+<div *ngIf="message" class="alert fade show" role="alert" [ngClass]="'alert-' + type">
+  {{ message }}
+  <button type="button" class="btn-close" aria-label="Close" (click)="dismiss()"></button>
+</div>

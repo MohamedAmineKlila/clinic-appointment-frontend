@@ -1,0 +1,27 @@
+<nav class="navbar navbar-expand-lg navbar-dark bg-primary px-3">
+  <a class="navbar-brand" routerLink="/appointments">{{ title }}</a>
+  <ul class="navbar-nav ms-auto flex-row flex-wrap">
+    <li class="nav-item">
+      <a class="nav-link" routerLink="/specialties" routerLinkActive="active">Specialties</a>
+    </li>
+    <li class="nav-item">
+      <a class="nav-link" routerLink="/doctors" routerLinkActive="active">Doctors</a>
+    </li>
+    <li class="nav-item">
+      <a class="nav-link" routerLink="/patients" routerLinkActive="active">Patients</a>
+    </li>
+    <li class="nav-item">
+      <a class="nav-link" routerLink="/appointments" routerLinkActive="active">Appointments</a>
+    </li>
+    <li class="nav-item">
+      <a class="nav-link" routerLink="/medical-records" routerLinkActive="active">Medical Records</a>
+    </li>
+    <li class="nav-item">
+      <a class="nav-link" routerLink="/prescriptions" routerLinkActive="active">Prescriptions</a>
+    </li>
+  </ul>
+</nav>
+
+<main class="container-fluid px-4 py-3">
+  <router-outlet></router-outlet>
+</main>

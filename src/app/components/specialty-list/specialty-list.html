@@ -1,0 +1,63 @@
+<div class="page-header">
+  <h2>Specialties</h2>
+  <div class="d-flex align-items-center gap-2">
+    <input
+      type="search"
+      class="form-control"
+      placeholder="Search specialties..."
+      aria-label="Search specialties"
+      [(ngModel)]="searchTerm"
+    />
+    <a class="btn btn-primary" routerLink="/specialties/new">Add Specialty</a>
+  </div>
+</div>
+
+<app-alert [message]="deleteSuccess" type="success" (dismissed)="deleteSuccess = null"></app-alert>
+<app-alert [message]="deleteError" type="danger" (dismissed)="deleteError = null"></app-alert>
+<app-alert
+  *ngIf="error$ | async as loadError"
+  [message]="loadError"
+  type="warning"
+  (dismissed)="clearLoadError()"
+></app-alert>
+
+<div class="table-responsive">
+  <table class="table table-bordered table-hover bg-white">
+    <thead class="table-light">
+      <tr>
+        <th style="width: 70px">ID</th>
+        <th>Name</th>
+        <th>Description</th>
+        <th class="text-center" style="width: 230px">Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngIf="(loading$ | async) === true">
+        <td colspan="4" class="text-center text-muted">Loading specialties...</td>
+      </tr>
+
+      <tr *ngFor="let s of specialties$ | async | search:searchTerm:['name', 'description']">
+        <td>{{ s.id }}</td>
+        <td>{{ s.name }}</td>
+        <td>{{ s.description ? s.description : 'No description' }}</td>
+        <td class="text-center">
+          <a class="btn btn-sm btn-outline-secondary me-1" [routerLink]="['/specialties', s.id]">View</a>
+          <a class="btn btn-sm btn-outline-primary me-1" [routerLink]="['/specialties', s.id, 'edit']">Edit</a>
+          <button class="btn btn-sm btn-outline-danger" (click)="askDelete(s)">Delete</button>
+        </td>
+      </tr>
+
+      <tr *ngIf="(loading$ | async) === false && (specialties$ | async)?.length === 0">
+        <td colspan="4" class="text-center text-muted">No specialties found</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<app-confirm-dialog
+  *ngIf="confirming"
+  [title]="'Delete Specialty'"
+  [message]="'Delete specialty ' + (pendingDelete?.name ?? '') + '? This action cannot be undone.'"
+  (confirmed)="deleteConfirmed()"
+  (cancelled)="cancelDelete()"
+></app-confirm-dialog>

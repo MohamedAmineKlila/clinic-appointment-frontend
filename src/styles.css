@@ -1,0 +1,61 @@
+/* Global styles - Bootstrap is loaded through angular.json */
+
+body {
+  margin: 0;
+  font-family: Roboto, "Helvetica Neue", Arial, sans-serif;
+  background-color: #f5f7fa;
+}
+
+.page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.page-header h2 {
+  margin: 0;
+}
+
+.table td,
+.table th {
+  vertical-align: middle;
+}
+
+.badge-status {
+  letter-spacing: 0.02em;
+}
+
+.detail-label {
+  font-weight: 600;
+  color: #6c757d;
+  display: block;
+  font-size: 0.8rem;
+  text-transform: uppercase;
+}
+
+.detail-value {
+  font-size: 1rem;
+  margin-bottom: 0.75rem;
+  word-break: break-word;
+}
+
+.form-card {
+  max-width: 720px;
+}
+
+/* Navbar: Bootstrap removes the horizontal padding of the links in an
+   expanded navbar, so the spacing is restored here. */
+.navbar .nav-link {
+  padding-left: 0.9rem;
+  padding-right: 0.9rem;
+  color: rgba(255, 255, 255, 0.8);
+}
+
+.navbar .nav-link:hover,
+.navbar .nav-link.active {
+  color: #fff;
+  font-weight: 600;
+}

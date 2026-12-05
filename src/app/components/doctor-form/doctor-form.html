@@ -1,0 +1,118 @@
+<div class="page-header">
+  <h2>{{ pageTitle }}</h2>
+  <a class="btn btn-outline-secondary" [routerLink]="['/doctors']">Back to list</a>
+</div>
+
+<app-alert [message]="errorMessage" type="danger" (dismissed)="errorMessage = null"></app-alert>
+
+<div class="card form-card">
+  <div class="card-body">
+    <p *ngIf="loading" class="text-muted mb-0">Loading doctor...</p>
+
+    <form *ngIf="!loading" [formGroup]="form" (ngSubmit)="save()" novalidate>
+      <div class="row">
+        <div class="col-md-6 mb-3">
+          <label class="form-label" for="firstName">First name <span class="text-danger">*</span></label>
+          <input
+            id="firstName"
+            type="text"
+            class="form-control"
+            formControlName="firstName"
+            [class.is-invalid]="firstName.invalid && (firstName.touched || firstName.dirty)"
+          />
+          <div class="invalid-feedback" *ngIf="firstName.invalid && (firstName.touched || firstName.dirty)">
+            <span *ngIf="firstName.errors?.['required']">First name is required.</span>
+            <span *ngIf="firstName.errors?.['maxlength']">First name cannot exceed 80 characters.</span>
+          </div>
+        </div>
+
+        <div class="col-md-6 mb-3">
+          <label class="form-label" for="lastName">Last name <span class="text-danger">*</span></label>
+          <input
+            id="lastName"
+            type="text"
+            class="form-control"
+            formControlName="lastName"
+            [class.is-invalid]="lastName.invalid && (lastName.touched || lastName.dirty)"
+          />
+          <div class="invalid-feedback" *ngIf="lastName.invalid && (lastName.touched || lastName.dirty)">
+            <span *ngIf="lastName.errors?.['required']">Last name is required.</span>
+            <span *ngIf="lastName.errors?.['maxlength']">Last name cannot exceed 80 characters.</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="col-md-6 mb-3">
+          <label class="form-label" for="email">Email <span class="text-danger">*</span></label>
+          <input
+            id="email"
+            type="email"
+            class="form-control"
+            formControlName="email"
+            [class.is-invalid]="email.invalid && (email.touched || email.dirty)"
+          />
+          <div class="invalid-feedback" *ngIf="email.invalid && (email.touched || email.dirty)">
+            <span *ngIf="email.errors?.['required']">Email is required.</span>
+            <span *ngIf="email.errors?.['email']">Invalid email format.</span>
+            <span *ngIf="email.errors?.['maxlength']">Email cannot exceed 120 characters.</span>
+          </div>
+        </div>
+
+        <div class="col-md-6 mb-3">
+          <label class="form-label" for="phone">Phone <span class="text-danger">*</span></label>
+          <input
+            id="phone"
+            type="text"
+            class="form-control"
+            formControlName="phone"
+            [class.is-invalid]="phone.invalid && (phone.touched || phone.dirty)"
+          />
+          <div class="invalid-feedback" *ngIf="phone.invalid && (phone.touched || phone.dirty)">
+            <span *ngIf="phone.errors?.['required']">Phone is required.</span>
+            <span *ngIf="phone.errors?.['pattern']">Phone must be 6 to 20 characters (digits, +, -, spaces).</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="col-md-6 mb-3">
+          <label class="form-label" for="licenseNumber">License number</label>
+          <input
+            id="licenseNumber"
+            type="text"
+            class="form-control"
+            formControlName="licenseNumber"
+            [class.is-invalid]="licenseNumber.invalid && (licenseNumber.touched || licenseNumber.dirty)"
+          />
+          <div class="invalid-feedback" *ngIf="licenseNumber.invalid && (licenseNumber.touched || licenseNumber.dirty)">
+            License number cannot exceed 150 characters.
+          </div>
+        </div>
+
+        <div class="col-md-6 mb-3">
+          <label class="form-label" for="specialtyId">Specialty <span class="text-danger">*</span></label>
+          <select
+            id="specialtyId"
+            class="form-select"
+            formControlName="specialtyId"
+            [class.is-invalid]="specialtyId.invalid && (specialtyId.touched || specialtyId.dirty)"
+          >
+            <option [ngValue]="null">-- Select specialty --</option>
+            <option *ngFor="let s of specialties$ | async" [ngValue]="s.id">{{ s.name }}</option>
+          </select>
+          <div class="invalid-feedback" *ngIf="specialtyId.invalid && (specialtyId.touched || specialtyId.dirty)">
+            Specialty is required.
+          </div>
+        </div>
+      </div>
+
+      <div class="d-flex justify-content-end gap-2">
+        <button type="button" class="btn btn-secondary" (click)="cancel()">Cancel</button>
+        <button type="submit" class="btn btn-primary" [disabled]="saving || form.invalid">
+          {{ saving ? 'Saving...' : 'Save' }}
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

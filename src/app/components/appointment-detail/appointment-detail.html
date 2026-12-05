@@ -1,0 +1,74 @@
+<div class="page-header">
+  <h2>Appointment details</h2>
+  <a class="btn btn-outline-secondary" routerLink="/appointments">Back to list</a>
+</div>
+
+<app-alert [message]="deleteError" type="danger" (dismissed)="deleteError = null"></app-alert>
+<app-alert [message]="errorMessage" type="danger" (dismissed)="errorMessage = null"></app-alert>
+
+<p *ngIf="loading" class="text-muted">Loading appointment...</p>
+
+<div *ngIf="!loading && appointment" class="card" style="max-width: 640px">
+  <div class="card-body">
+    <div class="mb-3">
+      <span class="detail-label">ID</span>
+      <span class="detail-value">{{ appointment.id }}</span>
+    </div>
+    <div class="mb-3">
+      <span class="detail-label">Date and time</span>
+      <span class="detail-value">{{ appointment.appointmentDateTime | date: 'full' }}</span>
+    </div>
+    <div class="mb-3">
+      <span class="detail-label">Doctor</span>
+      <span class="detail-value">
+        <a [routerLink]="['/doctors', appointment.doctorId]">{{ appointment.doctorName }}</a>
+      </span>
+    </div>
+    <div class="mb-3">
+      <span class="detail-label">Patient</span>
+      <span class="detail-value">
+        <a [routerLink]="['/patients', appointment.patientId]">{{ appointment.patientName }}</a>
+      </span>
+    </div>
+    <div class="mb-3">
+      <span class="detail-label">Reason</span>
+      <span class="detail-value">{{ appointment.reason }}</span>
+    </div>
+    <div class="mb-3">
+      <span class="detail-label">Status</span>
+      <span class="detail-value">
+        <span
+          class="badge badge-status"
+          [ngClass]="{
+            'bg-primary': appointment.status === 'BOOKED',
+            'bg-success': appointment.status === 'COMPLETED',
+            'bg-secondary': appointment.status === 'CANCELLED'
+          }"
+        >
+          {{ appointment.status | uppercase }}
+        </span>
+      </span>
+    </div>
+    <div class="mb-3" *ngIf="appointment.prescriptionId">
+      <span class="detail-label">Prescription</span>
+      <span class="detail-value">
+        <a [routerLink]="['/prescriptions', appointment.prescriptionId]">
+          #{{ appointment.prescriptionId }}
+        </a>
+      </span>
+    </div>
+
+    <div class="d-flex gap-2">
+      <a class="btn btn-primary" [routerLink]="['/appointments', appointment.id, 'edit']">Edit</a>
+      <button class="btn btn-danger" (click)="askDelete()">Delete</button>
+    </div>
+  </div>
+</div>
+
+<app-confirm-dialog
+  *ngIf="confirming"
+  [title]="'Delete Appointment'"
+  [message]="'Delete appointment #' + (appointment?.id ?? '') + '? This action cannot be undone.'"
+  (confirmed)="deleteConfirmed()"
+  (cancelled)="cancelDelete()"
+></app-confirm-dialog>

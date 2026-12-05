@@ -1,0 +1,53 @@
+<div class="page-header">
+  <h2>Patient details</h2>
+  <a class="btn btn-outline-secondary" routerLink="/patients">Back to list</a>
+</div>
+
+<app-alert [message]="deleteError" type="danger" (dismissed)="deleteError = null"></app-alert>
+<app-alert [message]="errorMessage" type="danger" (dismissed)="errorMessage = null"></app-alert>
+
+<p *ngIf="loading" class="text-muted">Loading patient...</p>
+
+<div *ngIf="!loading && patient" class="card" style="max-width: 640px">
+  <div class="card-body">
+    <div class="mb-3">
+      <span class="detail-label">ID</span>
+      <span class="detail-value">{{ patient.id }}</span>
+    </div>
+    <div class="mb-3">
+      <span class="detail-label">Full name</span>
+      <span class="detail-value">{{ patient.firstName }} {{ patient.lastName }}</span>
+    </div>
+    <div class="mb-3">
+      <span class="detail-label">Email</span>
+      <span class="detail-value">{{ patient.email }}</span>
+    </div>
+    <div class="mb-3">
+      <span class="detail-label">Phone</span>
+      <span class="detail-value">{{ patient.phone }}</span>
+    </div>
+    <div class="mb-3">
+      <span class="detail-label">Date of birth</span>
+      <span class="detail-value">
+        {{ patient.dateOfBirth ? (patient.dateOfBirth | date: 'fullDate') : 'Unknown' }}
+      </span>
+    </div>
+    <div class="mb-3">
+      <span class="detail-label">Age</span>
+      <span class="detail-value">{{ patient.dateOfBirth | age }}</span>
+    </div>
+
+    <div class="d-flex gap-2">
+      <a class="btn btn-primary" [routerLink]="['/patients', patient.id, 'edit']">Edit</a>
+      <button class="btn btn-danger" (click)="askDelete()">Delete</button>
+    </div>
+  </div>
+</div>
+
+<app-confirm-dialog
+  *ngIf="confirming"
+  [title]="'Delete Patient'"
+  [message]="'Delete patient ' + (patient?.firstName ?? '') + ' ' + (patient?.lastName ?? '') + '? This action cannot be undone.'"
+  (confirmed)="deleteConfirmed()"
+  (cancelled)="cancelDelete()"
+></app-confirm-dialog>

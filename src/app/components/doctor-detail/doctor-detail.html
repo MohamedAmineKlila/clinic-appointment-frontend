@@ -1,0 +1,53 @@
+<div class="page-header">
+  <h2>Doctor details</h2>
+  <a class="btn btn-outline-secondary" routerLink="/doctors">Back to list</a>
+</div>
+
+<app-alert [message]="deleteError" type="danger" (dismissed)="deleteError = null"></app-alert>
+<app-alert [message]="errorMessage" type="danger" (dismissed)="errorMessage = null"></app-alert>
+
+<p *ngIf="loading" class="text-muted">Loading doctor...</p>
+
+<div *ngIf="!loading && doctor" class="card" style="max-width: 640px">
+  <div class="card-body">
+    <div class="mb-3">
+      <span class="detail-label">ID</span>
+      <span class="detail-value">{{ doctor.id }}</span>
+    </div>
+    <div class="mb-3">
+      <span class="detail-label">Full name</span>
+      <span class="detail-value">{{ doctor.firstName }} {{ doctor.lastName }}</span>
+    </div>
+    <div class="mb-3">
+      <span class="detail-label">Email</span>
+      <span class="detail-value">{{ doctor.email }}</span>
+    </div>
+    <div class="mb-3">
+      <span class="detail-label">Phone</span>
+      <span class="detail-value">{{ doctor.phone }}</span>
+    </div>
+    <div class="mb-3">
+      <span class="detail-label">License number</span>
+      <span class="detail-value">{{ doctor.licenseNumber ? doctor.licenseNumber : '—' }}</span>
+    </div>
+    <div class="mb-3">
+      <span class="detail-label">Specialty</span>
+      <span class="detail-value">
+        <span class="badge bg-secondary">{{ doctor.specialtyName ? doctor.specialtyName : 'No specialty' }}</span>
+      </span>
+    </div>
+
+    <div class="d-flex gap-2">
+      <a class="btn btn-primary" [routerLink]="['/doctors', doctor.id, 'edit']">Edit</a>
+      <button class="btn btn-danger" (click)="askDelete()">Delete</button>
+    </div>
+  </div>
+</div>
+
+<app-confirm-dialog
+  *ngIf="confirming"
+  [title]="'Delete Doctor'"
+  [message]="'Delete doctor ' + (doctor?.firstName ?? '') + ' ' + (doctor?.lastName ?? '') + '? This action cannot be undone.'"
+  (confirmed)="deleteConfirmed()"
+  (cancelled)="cancelDelete()"
+></app-confirm-dialog>

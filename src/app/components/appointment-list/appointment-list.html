@@ -1,0 +1,137 @@
+<div class="page-header">
+  <h2>Appointments</h2>
+  <a class="btn btn-primary" routerLink="/appointments/new">Book Appointment</a>
+</div>
+
+<!-- Status counters: GET /api/appointments/status/{status}/count -->
+<div class="d-flex flex-wrap gap-2 mb-3">
+  <span class="badge bg-primary p-2" [ngStyle]="{ 'font-size': '0.9rem' }">
+    Booked: {{ counts.BOOKED === null ? '—' : counts.BOOKED }}
+  </span>
+  <span class="badge bg-success p-2" [ngStyle]="{ 'font-size': '0.9rem' }">
+    Completed: {{ counts.COMPLETED === null ? '—' : counts.COMPLETED }}
+  </span>
+  <span class="badge bg-secondary p-2" [ngStyle]="{ 'font-size': '0.9rem' }">
+    Cancelled: {{ counts.CANCELLED === null ? '—' : counts.CANCELLED }}
+  </span>
+</div>
+
+<app-alert [message]="deleteSuccess" type="success" (dismissed)="deleteSuccess = null"></app-alert>
+<app-alert [message]="deleteError" type="danger" (dismissed)="deleteError = null"></app-alert>
+<app-alert [message]="filterError" type="warning" (dismissed)="filterError = null"></app-alert>
+<app-alert
+  *ngIf="error$ | async as loadError"
+  [message]="loadError"
+  type="warning"
+  (dismissed)="clearLoadError()"
+></app-alert>
+
+<div class="row g-2 align-items-end mb-3">
+  <div class="col-md-3">
+    <label class="form-label" for="appointmentSearch">Search</label>
+    <input
+      id="appointmentSearch"
+      type="search"
+      class="form-control"
+      placeholder="Reason, doctor, patient..."
+      [(ngModel)]="searchTerm"
+    />
+  </div>
+  <div class="col-md-3">
+    <label class="form-label" for="patientFilter">Patient</label>
+    <select
+      id="patientFilter"
+      class="form-select"
+      [(ngModel)]="patientFilter"
+      (ngModelChange)="onPatientFilterChange()"
+    >
+      <option [ngValue]="''">-- All patients --</option>
+      <option *ngFor="let p of patients$ | async" [ngValue]="p.id">
+        {{ p.firstName }} {{ p.lastName }}
+      </option>
+    </select>
+  </div>
+  <div class="col-md-2">
+    <label class="form-label" for="statusFilter">Status</label>
+    <select id="statusFilter" class="form-select" [(ngModel)]="statusFilter">
+      <option [ngValue]="''">-- All --</option>
+      <option *ngFor="let s of statuses" [ngValue]="s">{{ s }}</option>
+    </select>
+  </div>
+  <div class="col-md-2">
+    <label class="form-label" for="startDate">From</label>
+    <input id="startDate" type="date" class="form-control" [(ngModel)]="startDate" />
+  </div>
+  <div class="col-md-2">
+    <label class="form-label" for="endDate">To</label>
+    <input id="endDate" type="date" class="form-control" [(ngModel)]="endDate" />
+  </div>
+</div>
+
+<div class="d-flex gap-2 mb-3">
+  <button class="btn btn-outline-primary" type="button" (click)="applyStatusFilter()">
+    Apply status / date filter
+  </button>
+  <button class="btn btn-outline-secondary" type="button" (click)="resetFilters()">Reset</button>
+</div>
+
+<div class="table-responsive">
+  <table class="table table-bordered table-hover bg-white">
+    <thead class="table-light">
+      <tr>
+        <th style="width: 60px">ID</th>
+        <th>Date &amp; time</th>
+        <th>Doctor</th>
+        <th>Patient</th>
+        <th>Reason</th>
+        <th>Status</th>
+        <th class="text-center" style="width: 230px">Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngIf="(loading$ | async) === true">
+        <td colspan="7" class="text-center text-muted">Loading appointments...</td>
+      </tr>
+
+      <tr
+        *ngFor="let a of appointments$ | async | search:searchTerm:['doctorName', 'patientName', 'reason', 'status']"
+      >
+        <td>{{ a.id }}</td>
+        <!-- built-in date pipe -->
+        <td>{{ a.appointmentDateTime | date: 'medium' }}</td>
+        <td>{{ a.doctorName }}</td>
+        <td>{{ a.patientName }}</td>
+        <td>{{ a.reason }}</td>
+        <td>
+          <span
+            class="badge badge-status"
+            [ngClass]="{
+              'bg-primary': a.status === 'BOOKED',
+              'bg-success': a.status === 'COMPLETED',
+              'bg-secondary': a.status === 'CANCELLED'
+            }"
+          >
+            {{ a.status | uppercase }}
+          </span>
+        </td>
+        <td class="text-center">
+          <a class="btn btn-sm btn-outline-secondary me-1" [routerLink]="['/appointments', a.id]">View</a>
+          <a class="btn btn-sm btn-outline-primary me-1" [routerLink]="['/appointments', a.id, 'edit']">Edit</a>
+          <button class="btn btn-sm btn-outline-danger" (click)="askDelete(a)">Delete</button>
+        </td>
+      </tr>
+
+      <tr *ngIf="(loading$ | async) === false && (appointments$ | async)?.length === 0">
+        <td colspan="7" class="text-center text-muted">No appointments found</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<app-confirm-dialog
+  *ngIf="confirming"
+  [title]="'Delete Appointment'"
+  [message]="'Delete appointment #' + (pendingDelete?.id ?? '') + ' of ' + (pendingDelete?.patientName ?? '') + '? This action cannot be undone.'"
+  (confirmed)="deleteConfirmed()"
+  (cancelled)="cancelDelete()"
+></app-confirm-dialog>

@@ -1,0 +1,61 @@
+<div class="page-header">
+  <h2>Prescription details</h2>
+  <a class="btn btn-outline-secondary" routerLink="/prescriptions">Back to list</a>
+</div>
+
+<app-alert [message]="deleteError" type="danger" (dismissed)="deleteError = null"></app-alert>
+<app-alert [message]="errorMessage" type="danger" (dismissed)="errorMessage = null"></app-alert>
+
+<p *ngIf="loading" class="text-muted">Loading prescription...</p>
+
+<div *ngIf="!loading && prescription" class="card" style="max-width: 640px">
+  <div class="card-body">
+    <div class="mb-3">
+      <span class="detail-label">ID</span>
+      <span class="detail-value">{{ prescription.id }}</span>
+    </div>
+    <div class="mb-3">
+      <span class="detail-label">Medication</span>
+      <span class="detail-value">{{ prescription.medication }}</span>
+    </div>
+    <div class="mb-3">
+      <span class="detail-label">Dosage</span>
+      <span class="detail-value">{{ prescription.dosage ? prescription.dosage : '—' }}</span>
+    </div>
+    <div class="mb-3">
+      <span class="detail-label">Instructions</span>
+      <span class="detail-value">{{ prescription.instructions }}</span>
+    </div>
+    <div class="mb-3">
+      <span class="detail-label">Issued date</span>
+      <span class="detail-value">
+        {{ prescription.issuedDate ? (prescription.issuedDate | date: 'fullDate') : '—' }}
+      </span>
+    </div>
+    <div class="mb-3">
+      <span class="detail-label">Linked appointment</span>
+      <span class="detail-value">
+        <a
+          *ngIf="prescription.appointmentId"
+          [routerLink]="['/appointments', prescription.appointmentId]"
+        >
+          Appointment #{{ prescription.appointmentId }}
+        </a>
+        <span *ngIf="!prescription.appointmentId" class="text-muted">No linked appointment</span>
+      </span>
+    </div>
+
+    <div class="d-flex gap-2">
+      <a class="btn btn-primary" [routerLink]="['/prescriptions', prescription.id, 'edit']">Edit</a>
+      <button class="btn btn-danger" (click)="askDelete()">Delete</button>
+    </div>
+  </div>
+</div>
+
+<app-confirm-dialog
+  *ngIf="confirming"
+  [title]="'Delete Prescription'"
+  [message]="'Delete prescription #' + (prescription?.id ?? '') + '? This action cannot be undone.'"
+  (confirmed)="deleteConfirmed()"
+  (cancelled)="cancelDelete()"
+></app-confirm-dialog>

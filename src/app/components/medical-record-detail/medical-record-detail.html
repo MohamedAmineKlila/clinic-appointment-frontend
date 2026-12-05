@@ -1,0 +1,53 @@
+<div class="page-header">
+  <h2>Medical record details</h2>
+  <a class="btn btn-outline-secondary" routerLink="/medical-records">Back to list</a>
+</div>
+
+<app-alert [message]="deleteError" type="danger" (dismissed)="deleteError = null"></app-alert>
+<app-alert [message]="errorMessage" type="danger" (dismissed)="errorMessage = null"></app-alert>
+
+<p *ngIf="loading" class="text-muted">Loading medical record...</p>
+
+<div *ngIf="!loading && record" class="card" style="max-width: 640px">
+  <div class="card-body">
+    <div class="mb-3">
+      <span class="detail-label">ID</span>
+      <span class="detail-value">{{ record.id }}</span>
+    </div>
+    <div class="mb-3">
+      <span class="detail-label">Patient</span>
+      <span class="detail-value">
+        <a [routerLink]="['/patients', record.patientId]">{{ patientName }}</a>
+      </span>
+    </div>
+    <div class="mb-3">
+      <span class="detail-label">Blood type</span>
+      <span class="detail-value">
+        <span class="badge bg-dark">{{ record.bloodType ? record.bloodType : 'Unknown' }}</span>
+      </span>
+    </div>
+    <div class="mb-3">
+      <span class="detail-label">Allergies</span>
+      <span class="detail-value">{{ record.allergies ? record.allergies : 'None recorded' }}</span>
+    </div>
+    <div class="mb-3">
+      <span class="detail-label">Chronic conditions</span>
+      <span class="detail-value">
+        {{ record.chronicConditions ? record.chronicConditions : 'None recorded' }}
+      </span>
+    </div>
+
+    <div class="d-flex gap-2">
+      <a class="btn btn-primary" [routerLink]="['/medical-records', record.id, 'edit']">Edit</a>
+      <button class="btn btn-danger" (click)="askDelete()">Delete</button>
+    </div>
+  </div>
+</div>
+
+<app-confirm-dialog
+  *ngIf="confirming"
+  [title]="'Delete Medical Record'"
+  [message]="'Delete medical record #' + (record?.id ?? '') + '? This action cannot be undone.'"
+  (confirmed)="deleteConfirmed()"
+  (cancelled)="cancelDelete()"
+></app-confirm-dialog>

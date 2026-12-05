@@ -1,0 +1,94 @@
+<div class="page-header">
+  <h2>Doctors</h2>
+  <a class="btn btn-primary" routerLink="/doctors/new">Add Doctor</a>
+</div>
+
+<app-alert [message]="deleteSuccess" type="success" (dismissed)="deleteSuccess = null"></app-alert>
+<app-alert [message]="deleteError" type="danger" (dismissed)="deleteError = null"></app-alert>
+<app-alert
+  *ngIf="error$ | async as loadError"
+  [message]="loadError"
+  type="warning"
+  (dismissed)="clearLoadError()"
+></app-alert>
+
+<div class="row g-2 align-items-end mb-3">
+  <div class="col-md-4">
+    <label class="form-label" for="doctorSearch">Search</label>
+    <input
+      id="doctorSearch"
+      type="search"
+      class="form-control"
+      placeholder="Name, email, license..."
+      [(ngModel)]="searchTerm"
+    />
+  </div>
+  <div class="col-md-3">
+    <label class="form-label" for="specialtyFilter">Specialty</label>
+    <select id="specialtyFilter" class="form-select" [(ngModel)]="specialtyFilter" (ngModelChange)="onSpecialtyFilterChange()">
+      <option [ngValue]="''">-- All specialties --</option>
+      <option *ngFor="let s of specialties$ | async" [ngValue]="s.id">{{ s.name }}</option>
+    </select>
+  </div>
+  <div class="col-md-3">
+    <label class="form-label" for="availableFrom">Available on</label>
+    <div class="input-group">
+      <input id="availableFrom" type="date" class="form-control" [(ngModel)]="availableFrom" />
+      <button class="btn btn-outline-primary" type="button" (click)="searchAvailable()">Find</button>
+    </div>
+  </div>
+  <div class="col-md-2">
+    <button class="btn btn-outline-secondary w-100" type="button" (click)="resetFilters()">Reset</button>
+  </div>
+</div>
+
+<div class="table-responsive">
+  <table class="table table-bordered table-hover bg-white">
+    <thead class="table-light">
+      <tr>
+        <th style="width: 60px">ID</th>
+        <th>Name</th>
+        <th>Email</th>
+        <th>Phone</th>
+        <th>License</th>
+        <th>Specialty</th>
+        <th class="text-center" style="width: 230px">Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngIf="(loading$ | async) === true">
+        <td colspan="7" class="text-center text-muted">Loading doctors...</td>
+      </tr>
+
+      <tr *ngFor="let d of doctors$ | async | search:searchTerm:['firstName', 'lastName', 'email', 'licenseNumber', 'specialtyName']">
+        <td>{{ d.id }}</td>
+        <td>{{ d.firstName }} {{ d.lastName }}</td>
+        <td>{{ d.email }}</td>
+        <td>{{ d.phone }}</td>
+        <td>{{ d.licenseNumber ? d.licenseNumber : '—' }}</td>
+        <td>
+          <span class="badge" [ngClass]="d.specialtyName ? 'bg-secondary' : 'bg-light text-muted'">
+            {{ d.specialtyName ? d.specialtyName : 'No specialty' }}
+          </span>
+        </td>
+        <td class="text-center">
+          <a class="btn btn-sm btn-outline-secondary me-1" [routerLink]="['/doctors', d.id]">View</a>
+          <a class="btn btn-sm btn-outline-primary me-1" [routerLink]="['/doctors', d.id, 'edit']">Edit</a>
+          <button class="btn btn-sm btn-outline-danger" (click)="askDelete(d)">Delete</button>
+        </td>
+      </tr>
+
+      <tr *ngIf="(loading$ | async) === false && (doctors$ | async)?.length === 0">
+        <td colspan="7" class="text-center text-muted">No doctors found</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<app-confirm-dialog
+  *ngIf="confirming"
+  [title]="'Delete Doctor'"
+  [message]="'Delete doctor ' + (pendingDelete?.firstName ?? '') + ' ' + (pendingDelete?.lastName ?? '') + '? This action cannot be undone.'"
+  (confirmed)="deleteConfirmed()"
+  (cancelled)="cancelDelete()"
+></app-confirm-dialog>

@@ -1,0 +1,74 @@
+<div class="page-header">
+  <h2>Medical Records</h2>
+  <a class="btn btn-primary" routerLink="/medical-records/new">Add Record</a>
+</div>
+
+<app-alert [message]="deleteSuccess" type="success" (dismissed)="deleteSuccess = null"></app-alert>
+<app-alert [message]="deleteError" type="danger" (dismissed)="deleteError = null"></app-alert>
+<app-alert
+  *ngIf="error$ | async as loadError"
+  [message]="loadError"
+  type="warning"
+  (dismissed)="clearLoadError()"
+></app-alert>
+
+<div class="page-header">
+  <span class="text-muted">One record per patient (business rule of the backend).</span>
+  <input
+    type="search"
+    class="form-control"
+    style="max-width: 320px"
+    placeholder="Search blood type, allergies..."
+    aria-label="Search medical records"
+    [(ngModel)]="searchTerm"
+  />
+</div>
+
+<div class="table-responsive">
+  <table class="table table-bordered table-hover bg-white">
+    <thead class="table-light">
+      <tr>
+        <th style="width: 60px">ID</th>
+        <th>Patient</th>
+        <th style="width: 110px">Blood type</th>
+        <th>Allergies</th>
+        <th>Chronic conditions</th>
+        <th class="text-center" style="width: 230px">Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngIf="(loading$ | async) === true">
+        <td colspan="6" class="text-center text-muted">Loading medical records...</td>
+      </tr>
+
+      <tr *ngFor="let r of records$ | async | search:searchTerm:['bloodType', 'allergies', 'chronicConditions']">
+        <td>{{ r.id }}</td>
+        <td>
+          <a [routerLink]="['/patients', r.patientId]">{{ patientName(r.patientId) }}</a>
+        </td>
+        <td>
+          <span class="badge bg-dark">{{ r.bloodType ? r.bloodType : '—' }}</span>
+        </td>
+        <td>{{ r.allergies ? r.allergies : 'None recorded' }}</td>
+        <td>{{ r.chronicConditions ? r.chronicConditions : 'None recorded' }}</td>
+        <td class="text-center">
+          <a class="btn btn-sm btn-outline-secondary me-1" [routerLink]="['/medical-records', r.id]">View</a>
+          <a class="btn btn-sm btn-outline-primary me-1" [routerLink]="['/medical-records', r.id, 'edit']">Edit</a>
+          <button class="btn btn-sm btn-outline-danger" (click)="askDelete(r)">Delete</button>
+        </td>
+      </tr>
+
+      <tr *ngIf="(loading$ | async) === false && (records$ | async)?.length === 0">
+        <td colspan="6" class="text-center text-muted">No medical records found</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<app-confirm-dialog
+  *ngIf="confirming"
+  [title]="'Delete Medical Record'"
+  [message]="'Delete medical record #' + (pendingDelete?.id ?? '') + ' of ' + patientName(pendingDelete?.patientId) + '? This action cannot be undone.'"
+  (confirmed)="deleteConfirmed()"
+  (cancelled)="cancelDelete()"
+></app-confirm-dialog>

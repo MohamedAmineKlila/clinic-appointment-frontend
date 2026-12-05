@@ -1,0 +1,50 @@
+<div class="page-header">
+  <h2>{{ pageTitle }}</h2>
+  <a class="btn btn-outline-secondary" [routerLink]="['/specialties']">Back to list</a>
+</div>
+
+<app-alert [message]="errorMessage" type="danger" (dismissed)="errorMessage = null"></app-alert>
+
+<div class="card form-card">
+  <div class="card-body">
+    <p *ngIf="loading" class="text-muted mb-0">Loading specialty...</p>
+
+    <form *ngIf="!loading" [formGroup]="form" (ngSubmit)="save()" novalidate>
+      <div class="mb-3">
+        <label class="form-label" for="name">Name <span class="text-danger">*</span></label>
+        <input
+          id="name"
+          type="text"
+          class="form-control"
+          formControlName="name"
+          [class.is-invalid]="name.invalid && (name.touched || name.dirty)"
+        />
+        <div class="invalid-feedback" *ngIf="name.invalid && (name.touched || name.dirty)">
+          <span *ngIf="name.errors?.['required']">Name is required.</span>
+          <span *ngIf="name.errors?.['maxlength']">Name cannot exceed 80 characters.</span>
+        </div>
+      </div>
+
+      <div class="mb-3">
+        <label class="form-label" for="description">Description</label>
+        <textarea
+          id="description"
+          class="form-control"
+          rows="3"
+          formControlName="description"
+          [class.is-invalid]="description.invalid && (description.touched || description.dirty)"
+        ></textarea>
+        <div class="invalid-feedback" *ngIf="description.invalid && (description.touched || description.dirty)">
+          Description cannot exceed 300 characters.
+        </div>
+      </div>
+
+      <div class="d-flex justify-content-end gap-2">
+        <button type="button" class="btn btn-secondary" (click)="cancel()">Cancel</button>
+        <button type="submit" class="btn btn-primary" [disabled]="saving || form.invalid">
+          {{ saving ? 'Saving...' : 'Save' }}
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

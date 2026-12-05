@@ -1,0 +1,108 @@
+<div class="page-header">
+  <h2>{{ pageTitle }}</h2>
+  <a class="btn btn-outline-secondary" [routerLink]="['/appointments']">Back to list</a>
+</div>
+
+<app-alert [message]="errorMessage" type="danger" (dismissed)="errorMessage = null"></app-alert>
+<app-alert [message]="infoMessage" type="info" (dismissed)="infoMessage = null"></app-alert>
+
+<div class="card form-card">
+  <div class="card-body">
+    <p *ngIf="loading" class="text-muted mb-0">Loading appointment...</p>
+
+    <form *ngIf="!loading" [formGroup]="form" (ngSubmit)="save()" novalidate>
+      <div class="row">
+        <div class="col-md-6 mb-3">
+          <label class="form-label" for="doctorId">Doctor <span class="text-danger">*</span></label>
+          <select
+            id="doctorId"
+            class="form-select"
+            formControlName="doctorId"
+            [class.is-invalid]="doctorId.invalid && (doctorId.touched || doctorId.dirty)"
+          >
+            <option [ngValue]="null">-- Select doctor --</option>
+            <option *ngFor="let d of doctors$ | async" [ngValue]="d.id">
+              Dr. {{ d.firstName }} {{ d.lastName }}
+            </option>
+          </select>
+          <div class="invalid-feedback" *ngIf="doctorId.invalid && (doctorId.touched || doctorId.dirty)">
+            Doctor is required.
+          </div>
+        </div>
+
+        <div class="col-md-6 mb-3">
+          <label class="form-label" for="patientId">Patient <span class="text-danger">*</span></label>
+          <select
+            id="patientId"
+            class="form-select"
+            formControlName="patientId"
+            [class.is-invalid]="patientId.invalid && (patientId.touched || patientId.dirty)"
+          >
+            <option [ngValue]="null">-- Select patient --</option>
+            <option *ngFor="let p of patients$ | async" [ngValue]="p.id">
+              {{ p.firstName }} {{ p.lastName }}
+            </option>
+          </select>
+          <div class="invalid-feedback" *ngIf="patientId.invalid && (patientId.touched || patientId.dirty)">
+            Patient is required.
+          </div>
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="col-md-6 mb-3">
+          <label class="form-label" for="appointmentDateTime">
+            Date and time <span class="text-danger">*</span>
+          </label>
+          <input
+            id="appointmentDateTime"
+            type="datetime-local"
+            class="form-control"
+            formControlName="appointmentDateTime"
+            [class.is-invalid]="
+              appointmentDateTime.invalid && (appointmentDateTime.touched || appointmentDateTime.dirty)
+            "
+          />
+          <div
+            class="invalid-feedback"
+            *ngIf="appointmentDateTime.invalid && (appointmentDateTime.touched || appointmentDateTime.dirty)"
+          >
+            <span *ngIf="appointmentDateTime.errors?.['required']">Date and time are required.</span>
+            <span *ngIf="appointmentDateTime.errors?.['pastDate']">
+              The appointment must be in the future.
+            </span>
+          </div>
+        </div>
+
+        <div class="col-md-6 mb-3">
+          <label class="form-label" for="status">Status <span class="text-danger">*</span></label>
+          <select id="status" class="form-control form-select" formControlName="status">
+            <option *ngFor="let s of statuses" [value]="s">{{ s }}</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="mb-3">
+        <label class="form-label" for="reason">Reason <span class="text-danger">*</span></label>
+        <textarea
+          id="reason"
+          class="form-control"
+          rows="3"
+          formControlName="reason"
+          [class.is-invalid]="reason.invalid && (reason.touched || reason.dirty)"
+        ></textarea>
+        <div class="invalid-feedback" *ngIf="reason.invalid && (reason.touched || reason.dirty)">
+          <span *ngIf="reason.errors?.['required']">Reason is required.</span>
+          <span *ngIf="reason.errors?.['maxlength']">Reason cannot exceed 300 characters.</span>
+        </div>
+      </div>
+
+      <div class="d-flex justify-content-end gap-2">
+        <button type="button" class="btn btn-secondary" (click)="cancel()">Cancel</button>
+        <button type="submit" class="btn btn-primary" [disabled]="saving || form.invalid">
+          {{ saving ? 'Saving...' : 'Save' }}
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

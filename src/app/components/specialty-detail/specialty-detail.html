@@ -1,0 +1,39 @@
+<div class="page-header">
+  <h2>Specialty details</h2>
+  <a class="btn btn-outline-secondary" routerLink="/specialties">Back to list</a>
+</div>
+
+<app-alert [message]="deleteError" type="danger" (dismissed)="deleteError = null"></app-alert>
+<app-alert [message]="errorMessage" type="danger" (dismissed)="errorMessage = null"></app-alert>
+
+<p *ngIf="loading" class="text-muted">Loading specialty...</p>
+
+<div *ngIf="!loading && specialty" class="card" style="max-width: 640px">
+  <div class="card-body">
+    <div class="mb-3">
+      <span class="detail-label">ID</span>
+      <span class="detail-value">{{ specialty.id }}</span>
+    </div>
+    <div class="mb-3">
+      <span class="detail-label">Name</span>
+      <span class="detail-value">{{ specialty.name }}</span>
+    </div>
+    <div class="mb-3">
+      <span class="detail-label">Description</span>
+      <span class="detail-value">{{ specialty.description ? specialty.description : 'No description' }}</span>
+    </div>
+
+    <div class="d-flex gap-2">
+      <a class="btn btn-primary" [routerLink]="['/specialties', specialty.id, 'edit']">Edit</a>
+      <button class="btn btn-danger" (click)="askDelete()">Delete</button>
+    </div>
+  </div>
+</div>
+
+<app-confirm-dialog
+  *ngIf="confirming"
+  [title]="'Delete Specialty'"
+  [message]="'Delete specialty ' + (specialty?.name ?? '') + '? This action cannot be undone.'"
+  (confirmed)="deleteConfirmed()"
+  (cancelled)="cancelDelete()"
+></app-confirm-dialog>

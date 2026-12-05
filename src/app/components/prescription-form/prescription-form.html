@@ -1,0 +1,84 @@
+<div class="page-header">
+  <h2>{{ pageTitle }}</h2>
+  <a class="btn btn-outline-secondary" [routerLink]="['/prescriptions']">Back to list</a>
+</div>
+
+<app-alert [message]="errorMessage" type="danger" (dismissed)="errorMessage = null"></app-alert>
+
+<div class="card form-card">
+  <div class="card-body">
+    <p *ngIf="loading" class="text-muted mb-0">Loading prescription...</p>
+
+    <form *ngIf="!loading" [formGroup]="form" (ngSubmit)="save()" novalidate>
+      <div class="mb-3">
+        <label class="form-label" for="appointmentId">Linked appointment</label>
+        <select id="appointmentId" class="form-select" formControlName="appointmentId">
+          <option [ngValue]="null">-- No appointment --</option>
+          <option *ngFor="let a of appointments$ | async" [ngValue]="a.id">
+            {{ appointmentLabel(a) }}
+          </option>
+        </select>
+        <div class="form-text">A prescription can be linked to at most one appointment.</div>
+      </div>
+
+      <div class="row">
+        <div class="col-md-6 mb-3">
+          <label class="form-label" for="medication">Medication <span class="text-danger">*</span></label>
+          <input
+            id="medication"
+            type="text"
+            class="form-control"
+            formControlName="medication"
+            [class.is-invalid]="medication.invalid && (medication.touched || medication.dirty)"
+          />
+          <div class="invalid-feedback" *ngIf="medication.invalid && (medication.touched || medication.dirty)">
+            <span *ngIf="medication.errors?.['required']">Medication is required.</span>
+            <span *ngIf="medication.errors?.['maxlength']">Medication cannot exceed 200 characters.</span>
+          </div>
+        </div>
+
+        <div class="col-md-6 mb-3">
+          <label class="form-label" for="dosage">Dosage</label>
+          <input
+            id="dosage"
+            type="text"
+            class="form-control"
+            formControlName="dosage"
+            placeholder="e.g. 100mg"
+            [class.is-invalid]="dosage.invalid && (dosage.touched || dosage.dirty)"
+          />
+          <div class="invalid-feedback" *ngIf="dosage.invalid && (dosage.touched || dosage.dirty)">
+            Dosage cannot exceed 200 characters.
+          </div>
+        </div>
+      </div>
+
+      <div class="mb-3">
+        <label class="form-label" for="instructions">Instructions <span class="text-danger">*</span></label>
+        <textarea
+          id="instructions"
+          class="form-control"
+          rows="3"
+          formControlName="instructions"
+          [class.is-invalid]="instructions.invalid && (instructions.touched || instructions.dirty)"
+        ></textarea>
+        <div class="invalid-feedback" *ngIf="instructions.invalid && (instructions.touched || instructions.dirty)">
+          <span *ngIf="instructions.errors?.['required']">Instructions are required.</span>
+          <span *ngIf="instructions.errors?.['maxlength']">Instructions cannot exceed 1000 characters.</span>
+        </div>
+      </div>
+
+      <div class="mb-3">
+        <label class="form-label" for="issuedDate">Issued date</label>
+        <input id="issuedDate" type="date" class="form-control" formControlName="issuedDate" />
+      </div>
+
+      <div class="d-flex justify-content-end gap-2">
+        <button type="button" class="btn btn-secondary" (click)="cancel()">Cancel</button>
+        <button type="submit" class="btn btn-primary" [disabled]="saving || form.invalid">
+          {{ saving ? 'Saving...' : 'Save' }}
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

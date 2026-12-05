@@ -1,0 +1,77 @@
+<div class="page-header">
+  <h2>Prescriptions</h2>
+  <a class="btn btn-primary" routerLink="/prescriptions/new">Add Prescription</a>
+</div>
+
+<app-alert [message]="deleteSuccess" type="success" (dismissed)="deleteSuccess = null"></app-alert>
+<app-alert [message]="deleteError" type="danger" (dismissed)="deleteError = null"></app-alert>
+<app-alert
+  *ngIf="error$ | async as loadError"
+  [message]="loadError"
+  type="warning"
+  (dismissed)="clearLoadError()"
+></app-alert>
+
+<div class="page-header">
+  <span class="text-muted">One prescription per appointment (business rule of the backend).</span>
+  <input
+    type="search"
+    class="form-control"
+    style="max-width: 320px"
+    placeholder="Search medication, dosage..."
+    aria-label="Search prescriptions"
+    [(ngModel)]="searchTerm"
+  />
+</div>
+
+<div class="table-responsive">
+  <table class="table table-bordered table-hover bg-white">
+    <thead class="table-light">
+      <tr>
+        <th style="width: 60px">ID</th>
+        <th>Medication</th>
+        <th>Dosage</th>
+        <th>Instructions</th>
+        <th>Issued</th>
+        <th>Appointment</th>
+        <th class="text-center" style="width: 230px">Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngIf="(loading$ | async) === true">
+        <td colspan="7" class="text-center text-muted">Loading prescriptions...</td>
+      </tr>
+
+      <tr *ngFor="let p of prescriptions$ | async | search:searchTerm:['medication', 'dosage', 'instructions']">
+        <td>{{ p.id }}</td>
+        <td>{{ p.medication }}</td>
+        <td>{{ p.dosage ? p.dosage : '—' }}</td>
+        <td>{{ p.instructions }}</td>
+        <td>{{ p.issuedDate ? (p.issuedDate | date: 'mediumDate') : '—' }}</td>
+        <td>
+          <a *ngIf="p.appointmentId" [routerLink]="['/appointments', p.appointmentId]">
+            {{ appointmentLabel(p.appointmentId) }}
+          </a>
+          <span *ngIf="!p.appointmentId" class="text-muted">No linked appointment</span>
+        </td>
+        <td class="text-center">
+          <a class="btn btn-sm btn-outline-secondary me-1" [routerLink]="['/prescriptions', p.id]">View</a>
+          <a class="btn btn-sm btn-outline-primary me-1" [routerLink]="['/prescriptions', p.id, 'edit']">Edit</a>
+          <button class="btn btn-sm btn-outline-danger" (click)="askDelete(p)">Delete</button>
+        </td>
+      </tr>
+
+      <tr *ngIf="(loading$ | async) === false && (prescriptions$ | async)?.length === 0">
+        <td colspan="7" class="text-center text-muted">No prescriptions found</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<app-confirm-dialog
+  *ngIf="confirming"
+  [title]="'Delete Prescription'"
+  [message]="'Delete prescription #' + (pendingDelete?.id ?? '') + ' (' + (pendingDelete?.medication ?? '') + ')? This action cannot be undone.'"
+  (confirmed)="deleteConfirmed()"
+  (cancelled)="cancelDelete()"
+></app-confirm-dialog>

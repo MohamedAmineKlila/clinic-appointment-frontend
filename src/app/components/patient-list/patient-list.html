@@ -1,0 +1,72 @@
+<div class="page-header">
+  <h2>Patients</h2>
+  <div class="d-flex align-items-center gap-2">
+    <input
+      type="search"
+      class="form-control"
+      placeholder="Search patients..."
+      aria-label="Search patients"
+      [(ngModel)]="searchTerm"
+    />
+    <a class="btn btn-primary" routerLink="/patients/new">Add Patient</a>
+  </div>
+</div>
+
+<app-alert [message]="deleteSuccess" type="success" (dismissed)="deleteSuccess = null"></app-alert>
+<app-alert [message]="deleteError" type="danger" (dismissed)="deleteError = null"></app-alert>
+<app-alert
+  *ngIf="error$ | async as loadError"
+  [message]="loadError"
+  type="warning"
+  (dismissed)="clearLoadError()"
+></app-alert>
+
+<div class="table-responsive">
+  <table class="table table-bordered table-hover bg-white">
+    <thead class="table-light">
+      <tr>
+        <th style="width: 60px">ID</th>
+        <th>Name</th>
+        <th>Email</th>
+        <th>Phone</th>
+        <th>Date of birth</th>
+        <th>Age</th>
+        <th class="text-center" style="width: 230px">Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngIf="(loading$ | async) === true">
+        <td colspan="7" class="text-center text-muted">Loading patients...</td>
+      </tr>
+
+      <tr *ngFor="let p of patients$ | async | search:searchTerm:['firstName', 'lastName', 'email', 'phone']">
+        <td>{{ p.id }}</td>
+        <td>{{ p.firstName }} {{ p.lastName }}</td>
+        <td>{{ p.email }}</td>
+        <td>{{ p.phone }}</td>
+        <td>
+          <!-- built-in date pipe -->
+          {{ p.dateOfBirth ? (p.dateOfBirth | date: 'mediumDate') : 'Unknown' }}
+        </td>
+        <td>{{ p.dateOfBirth | age }}</td>
+        <td class="text-center">
+          <a class="btn btn-sm btn-outline-secondary me-1" [routerLink]="['/patients', p.id]">View</a>
+          <a class="btn btn-sm btn-outline-primary me-1" [routerLink]="['/patients', p.id, 'edit']">Edit</a>
+          <button class="btn btn-sm btn-outline-danger" (click)="askDelete(p)">Delete</button>
+        </td>
+      </tr>
+
+      <tr *ngIf="(loading$ | async) === false && (patients$ | async)?.length === 0">
+        <td colspan="7" class="text-center text-muted">No patients found</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<app-confirm-dialog
+  *ngIf="confirming"
+  [title]="'Delete Patient'"
+  [message]="'Delete patient ' + (pendingDelete?.firstName ?? '') + ' ' + (pendingDelete?.lastName ?? '') + '? This action cannot be undone.'"
+  (confirmed)="deleteConfirmed()"
+  (cancelled)="cancelDelete()"
+></app-confirm-dialog>

@@ -1,0 +1,94 @@
+<div class="page-header">
+  <h2>{{ pageTitle }}</h2>
+  <a class="btn btn-outline-secondary" [routerLink]="['/medical-records']">Back to list</a>
+</div>
+
+<app-alert [message]="errorMessage" type="danger" (dismissed)="errorMessage = null"></app-alert>
+<app-alert [message]="infoMessage" type="info" (dismissed)="infoMessage = null"></app-alert>
+
+<div class="card form-card">
+  <div class="card-body">
+    <p *ngIf="loading" class="text-muted mb-0">Loading medical record...</p>
+
+    <form *ngIf="!loading" [formGroup]="form" (ngSubmit)="save()" novalidate>
+      <div class="mb-3">
+        <label class="form-label" for="patientId">Patient <span class="text-danger">*</span></label>
+        <select
+          id="patientId"
+          class="form-select"
+          formControlName="patientId"
+          [class.is-invalid]="patientId.invalid && (patientId.touched || patientId.dirty)"
+        >
+          <option [ngValue]="null">-- Select patient --</option>
+          <option
+            *ngFor="let p of patients$ | async"
+            [ngValue]="p.id"
+            [disabled]="id === null && usedPatientIds.includes(p.id!)"
+          >
+            {{ p.firstName }} {{ p.lastName }}
+            {{ id === null && usedPatientIds.includes(p.id!) ? '(already has a record)' : '' }}
+          </option>
+        </select>
+        <div class="invalid-feedback" *ngIf="patientId.invalid && (patientId.touched || patientId.dirty)">
+          Patient is required.
+        </div>
+        <div class="form-text" *ngIf="noPatientAvailable">
+          Every patient already has a medical record.
+        </div>
+      </div>
+
+      <div class="mb-3">
+        <label class="form-label" for="bloodType">Blood type</label>
+        <input
+          id="bloodType"
+          type="text"
+          class="form-control"
+          formControlName="bloodType"
+          placeholder="e.g. A+"
+          [class.is-invalid]="bloodType.invalid && (bloodType.touched || bloodType.dirty)"
+        />
+        <div class="invalid-feedback" *ngIf="bloodType.invalid && (bloodType.touched || bloodType.dirty)">
+          Blood type cannot exceed 10 characters.
+        </div>
+      </div>
+
+      <div class="mb-3">
+        <label class="form-label" for="allergies">Allergies</label>
+        <textarea
+          id="allergies"
+          class="form-control"
+          rows="2"
+          formControlName="allergies"
+          [class.is-invalid]="allergies.invalid && (allergies.touched || allergies.dirty)"
+        ></textarea>
+        <div class="invalid-feedback" *ngIf="allergies.invalid && (allergies.touched || allergies.dirty)">
+          Allergies cannot exceed 1000 characters.
+        </div>
+      </div>
+
+      <div class="mb-3">
+        <label class="form-label" for="chronicConditions">Chronic conditions</label>
+        <textarea
+          id="chronicConditions"
+          class="form-control"
+          rows="2"
+          formControlName="chronicConditions"
+          [class.is-invalid]="chronicConditions.invalid && (chronicConditions.touched || chronicConditions.dirty)"
+        ></textarea>
+        <div
+          class="invalid-feedback"
+          *ngIf="chronicConditions.invalid && (chronicConditions.touched || chronicConditions.dirty)"
+        >
+          Chronic conditions cannot exceed 1000 characters.
+        </div>
+      </div>
+
+      <div class="d-flex justify-content-end gap-2">
+        <button type="button" class="btn btn-secondary" (click)="cancel()">Cancel</button>
+        <button type="submit" class="btn btn-primary" [disabled]="saving || form.invalid">
+          {{ saving ? 'Saving...' : 'Save' }}
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
